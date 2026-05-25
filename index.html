@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>バイト適性診断</title>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+ crossorigin="anonymous"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:linear-gradient(135deg,#fef3c7,#fde68a,#f97316);
+  color:#1f2937;
+}
+.container{
+  max-width:760px;
+  margin:0 auto;
+  padding:24px;
+}
+.card{
+  background:#fff;
+  border-radius:24px;
+  padding:28px;
+  box-shadow:0 20px 45px rgba(0,0,0,.18);
+}
+h1{
+  text-align:center;
+  margin:0 0 10px;
+  font-size:30px;
+}
+.lead{
+  text-align:center;
+  color:#6b7280;
+  margin-bottom:22px;
+}
+.ad{
+  margin:20px 0;
+  background:#fff7ed;
+  border-radius:16px;
+  padding:10px;
+}
+.progress{
+  height:12px;
+  background:#e5e7eb;
+  border-radius:999px;
+  overflow:hidden;
+  margin:20px 0;
+}
+.bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#f97316,#ea580c);
+  transition:.3s;
+}
+.question{
+  font-size:22px;
+  font-weight:800;
+  margin:18px 0;
+}
+.choices{
+  display:grid;
+  gap:12px;
+}
+button{
+  border:none;
+  border-radius:16px;
+  padding:16px;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  background:#fff7ed;
+  color:#7c2d12;
+  transition:.2s;
+}
+button:hover{
+  transform:translateY(-2px);
+  background:#fed7aa;
+}
+.result{
+  display:none;
+  text-align:center;
+}
+.result h2{
+  font-size:28px;
+  color:#ea580c;
+}
+.result-box{
+  background:#fff7ed;
+  padding:20px;
+  border-radius:18px;
+  margin-top:16px;
+  line-height:1.8;
+}
+.restart{
+  margin-top:20px;
+  background:#ea580c;
+  color:white;
+}
+.badge{
+  display:inline-block;
+  background:#ffedd5;
+  color:#c2410c;
+  padding:6px 12px;
+  border-radius:999px;
+  font-weight:800;
+  margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="card">
+    <h1>バイト適性診断</h1>
+    <p class="lead">あなたに向いているバイトタイプを診断します</p>
+
+    <div class="ad">
+      <ins class="adsbygoogle"
+        style="display:block"
+        data-ad-client="ca-pub-8398161859137802"
+        data-ad-slot="6325875393"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+      <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </div>
+
+    <div id="quiz">
+      <div class="badge" id="count"></div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <div class="question" id="question"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+
+    <div class="result" id="result">
+      <h2 id="resultTitle"></h2>
+      <div class="result-box" id="resultText"></div>
+      <button class="restart" onclick="restartQuiz()">もう一度診断する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q:"初対面の人と話すのは得意？",
+    a:[
+      {text:"かなり得意", type:"service"},
+      {text:"普通にできる", type:"balanced"},
+      {text:"できれば少なめがいい", type:"quiet"},
+      {text:"裏方作業の方が好き", type:"work"}
+    ]
+  },
+  {
+    q:"忙しい時間帯に強い？",
+    a:[
+      {text:"むしろ燃える", type:"speed"},
+      {text:"慣れれば大丈夫", type:"balanced"},
+      {text:"焦りやすい", type:"quiet"},
+      {text:"淡々と作業したい", type:"work"}
+    ]
+  },
+  {
+    q:"どんな作業が好き？",
+    a:[
+      {text:"接客・会話", type:"service"},
+      {text:"コツコツ作業", type:"work"},
+      {text:"頭を使う作業", type:"study"},
+      {text:"体を動かす作業", type:"speed"}
+    ]
+  },
+  {
+    q:"バイトで重視したいことは？",
+    a:[
+      {text:"時給の高さ", type:"speed"},
+      {text:"人間関係", type:"service"},
+      {text:"働きやすさ", type:"balanced"},
+      {text:"静かな環境", type:"quiet"}
+    ]
+  },
+  {
+    q:"ミスをしたときの対応は？",
+    a:[
+      {text:"すぐ報告して修正する", type:"balanced"},
+      {text:"落ち着いて原因を考える", type:"study"},
+      {text:"かなり気にしてしまう", type:"quiet"},
+      {text:"次から気をつけて動く", type:"work"}
+    ]
+  },
+  {
+    q:"立ち仕事は平気？",
+    a:[
+      {text:"全然平気", type:"speed"},
+      {text:"短時間ならOK", type:"balanced"},
+      {text:"できれば避けたい", type:"study"},
+      {text:"座り作業がいい", type:"quiet"}
+    ]
+  },
+  {
+    q:"あなたの強みは？",
+    a:[
+      {text:"明るさ", type:"service"},
+      {text:"集中力", type:"work"},
+      {text:"判断力", type:"study"},
+      {text:"体力", type:"speed"}
+    ]
+  },
+  {
+    q:"理想の働き方は？",
+    a:[
+      {text:"にぎやかな職場", type:"service"},
+      {text:"決まった作業を正確に", type:"work"},
+      {text:"短時間で効率よく稼ぐ", type:"speed"},
+      {text:"落ち着いた環境", type:"quiet"}
+    ]
+  }
+];
+
+let current = 0;
+let scores = {
+  service:0,
+  work:0,
+  speed:0,
+  quiet:0,
+  study:0,
+  balanced:0
+};
+
+const results = {
+  service:{
+    title:"接客バイト向きタイプ",
+    text:"あなたは人と関わる仕事に向いています。おすすめはカフェ、コンビニ、居酒屋、販売スタッフなど。明るさや対応力を活かせるタイプです。"
+  },
+  work:{
+    title:"コツコツ作業バイト向きタイプ",
+    text:"あなたは集中して作業するバイトに向いています。おすすめは品出し、仕分け、軽作業、データ入力など。正確さが強みです。"
+  },
+  speed:{
+    title:"高時給・短期バイト向きタイプ",
+    text:"あなたは忙しい環境でも動けるタイプです。おすすめはイベントスタッフ、引っ越し、倉庫作業、飲食ピーク帯など。短時間で稼ぐ働き方が合います。"
+  },
+  quiet:{
+    title:"落ち着いた環境バイト向きタイプ",
+    text:"あなたは静かで無理のない環境が向いています。おすすめは図書館補助、清掃、在宅作業、早朝品出しなど。人間関係の負担が少ない仕事が合います。"
+  },
+  study:{
+    title:"頭脳系バイト向きタイプ",
+    text:"あなたは考える力を使うバイトに向いています。おすすめは塾講師、家庭教師、採点、事務、PC作業など。知識や判断力を活かせます。"
+  },
+  balanced:{
+    title:"バランス型タイプ",
+    text:"あなたは幅広いバイトに対応できるタイプです。最初はコンビニ、スーパー、カフェ、受付などから始めると、自分に合う働き方を見つけやすいです。"
+  }
+};
+
+function showQuestion(){
+  const q = questions[current];
+  document.getElementById("question").textContent = q.q;
+  document.getElementById("count").textContent = `${current + 1} / ${questions.length}`;
+  document.getElementById("bar").style.width = `${(current / questions.length) * 100}%`;
+
+  const choices = document.getElementById("choices");
+  choices.innerHTML = "";
+
+  q.a.forEach(choice=>{
+    const btn = document.createElement("button");
+    btn.textContent = choice.text;
+    btn.onclick = ()=>{
+      scores[choice.type]++;
+      current++;
+
+      if(current < questions.length){
+        document.getElementById("bar").style.width = `${(current / questions.length) * 100}%`;
+        setTimeout(showQuestion, 600);
+      }else{
+        setTimeout(showResult, 600);
+      }
+    };
+    choices.appendChild(btn);
+  });
+}
+
+function showResult(){
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+  document.getElementById("bar").style.width = "100%";
+
+  let topType = Object.keys(scores).reduce((a,b)=>scores[a] >= scores[b] ? a : b);
+
+  document.getElementById("resultTitle").textContent = results[topType].title;
+  document.getElementById("resultText").textContent = results[topType].text;
+}
+
+function restartQuiz(){
+  current = 0;
+  scores = {
+    service:0,
+    work:0,
+    speed:0,
+    quiet:0,
+    study:0,
+    balanced:0
+  };
+  document.getElementById("quiz").style.display = "block";
+  document.getElementById("result").style.display = "none";
+  showQuestion();
+}
+
+showQuestion();
+</script>
+</body>
+</html>
